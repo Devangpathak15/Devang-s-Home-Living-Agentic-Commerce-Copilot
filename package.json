@@ -1,0 +1,22 @@
+{
+  "name": "agentic-commerce",
+  "version": "1.0.0",
+  "description": "An agent that (1) makes a merchant **agent-readable/transactable** and (2) runs a **conversational checkout** end-to-end on Razorpay test-mode APIs — with every money action bounded, gated, and logged.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "razorpay": "^2.9.8"
+  },
+  "directories": {
+    "lib": "lib"
+  },
+  "devDependencies": {}
+}

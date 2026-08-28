@@ -1,0 +1,65 @@
+{
+  "merchant": {
+    "id": "merchant_9F21A",
+    "name": "Kavya Home & Living",
+    "currency": "INR",
+    "agent_commerce_version": "0.1",
+    "policies": {
+      "max_autonomous_order_value": 5000,
+      "max_autonomous_discount_pct": 15,
+      "return_window_days": 7
+    }
+  },
+  "products": [
+    {
+      "sku": "CANDLE-JAR-01",
+      "name": "Sandalwood Soy Candle (Jar, 200g)",
+      "category": "home-fragrance",
+      "price": 499,
+      "stock": 42,
+      "tags": ["gift", "relaxation", "bestseller"],
+      "cross_sell_skus": ["MATCH-BOX-01", "TRAY-WOOD-01"],
+      "description": "Hand-poured soy candle, 40hr burn time, sandalwood + amber notes."
+    },
+    {
+      "sku": "CANDLE-JAR-02",
+      "name": "Lavender Soy Candle (Jar, 200g)",
+      "category": "home-fragrance",
+      "price": 499,
+      "stock": 35,
+      "tags": ["gift", "relaxation", "sleep"],
+      "cross_sell_skus": ["MATCH-BOX-01"],
+      "description": "Hand-poured soy candle, 40hr burn time, calming lavender."
+    },
+    {
+      "sku": "MATCH-BOX-01",
+      "name": "Long Matchstick Box (Set of 50)",
+      "category": "accessories",
+      "price": 149,
+      "stock": 120,
+      "tags": ["accessory", "cheap-addon"],
+      "cross_sell_skus": [],
+      "description": "Decorative long matches for candles, safety strike box."
+    },
+    {
+      "sku": "TRAY-WOOD-01",
+      "name": "Mango Wood Serving Tray",
+      "category": "decor",
+      "price": 899,
+      "stock": 18,
+      "tags": ["gift", "premium"],
+      "cross_sell_skus": ["CANDLE-JAR-01"],
+      "description": "Handcrafted mango wood tray, ideal for candle displays or serving."
+    },
+    {
+      "sku": "DIFFUSER-01",
+      "name": "Reed Diffuser (100ml, Ocean Mist)",
+      "category": "home-fragrance",
+      "price": 649,
+      "stock": 27,
+      "tags": ["gift", "bestseller"],
+      "cross_sell_skus": ["TRAY-WOOD-01"],
+      "description": "Long-lasting reed diffuser with 6 natural rattan reeds."
+    }
+  ]
+}

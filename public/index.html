@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Devang's Home & Living — Agentic Commerce Copilot</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --line: #262b36; --text: #e8eaef;
+    --muted: #8a91a3; --accent: #6ee7b7; --warn: #fbbf24; --bad: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column;
+  }
+  header {
+    padding: 14px 20px; border-bottom: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  header span { font-size: 12px; color: var(--muted); }
+  main { flex: 1; display: grid; grid-template-columns: 1fr 380px; min-height: 0; }
+  #chatCol { display: flex; flex-direction: column; border-right: 1px solid var(--line); min-width: 0; }
+  #messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 80%; padding: 10px 13px; border-radius: 10px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; }
+  .user { align-self: flex-end; background: #2a3142; }
+  .bot { align-self: flex-start; background: var(--panel); border: 1px solid var(--line); }
+  .sys { align-self: center; font-size: 12px; color: var(--muted); }
+  #inputRow { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+  #inputRow input { flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: #11141a; color: var(--text); font-size: 14px; }
+  #inputRow button, .quick button { padding: 10px 14px; border-radius: 8px; border: none; background: var(--accent); color: #0b0f0b; font-weight: 600; cursor: pointer; font-size: 13px; }
+  .quick { display: flex; gap: 6px; padding: 0 12px 10px; flex-wrap: wrap; }
+  .quick button { background: #232838; color: var(--text); font-weight: 500; }
+  #auditCol { display: flex; flex-direction: column; min-height: 0; background: var(--panel); }
+  #auditCol h2 { font-size: 13px; margin: 14px 16px 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  #auditList { flex: 1; overflow-y: auto; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .evt { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px; background: #11141a; }
+  .evt .type { font-weight: 700; letter-spacing: .02em; }
+  .evt .expl { color: var(--muted); margin-top: 4px; }
+  .evt .ts { color: #565d6d; font-size: 10px; margin-top: 4px; }
+  .APPROVE, .ORDER_CREATED, .PAYMENT_METHOD_FALLBACK_SUCCEEDED { border-left: 3px solid var(--accent); }
+  .ESCALATE, .PAYMENT_METHOD_FAILED { border-left: 3px solid var(--warn); }
+  .REJECT, .CHECKOUT_HARD_FAILURE { border-left: 3px solid var(--bad); }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛍️ Kavya Home &amp; Living — Agentic Commerce Copilot</h1>
+  <span id="policyLine">loading policy…</span>
+</header>
+<main>
+  <div id="chatCol">
+    <div id="messages"></div>
+    <div class="quick">
+      <button onclick="quick('show me the catalog')">Show catalog</button>
+      <button onclick="quick('add candle')">Add a candle</button>
+      <button onclick="quick('view cart')">View cart</button>
+      <button onclick="quick('can I get a discount')">Ask for discount</button>
+      <button onclick="quick('checkout')">Checkout</button>
+      <button onclick="confirmCheckout()">Confirm checkout →</button>
+    </div>
+    <div id="inputRow">
+      <input id="msgInput" placeholder="Type a message… e.g. add DIFFUSER-01" onkeydown="if(event.key==='Enter')send()"/>
+      <button onclick="send()">Send</button>
+    </div>
+  </div>
+  <div id="auditCol">
+    <h2>Audit Trail — every money action</h2>
+    <div id="auditList"></div>
+  </div>
+</main>
+
+<script>
+const sessionId = 'sess_' + Math.random().toString(36).slice(2, 10);
+const messagesEl = document.getElementById('messages');
+const auditListEl = document.getElementById('auditList');
+let pendingDiscount = 0;
+
+function addMsg(text, cls) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + cls;
+  d.textContent = text;
+  messagesEl.appendChild(d);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+async function send() {
+  const input = document.getElementById('msgInput');
+  const message = input.value.trim();
+  if (!message) return;
+  addMsg(message, 'user');
+  input.value = '';
+  const res = await fetch('/api/chat', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ sessionId, message })
+  });
+  const data = await res.json();
+  addMsg(data.reply, 'bot');
+  refreshAudit();
+}
+
+function quick(text) {
+  document.getElementById('msgInput').value = text;
+  send();
+}
+
+async function confirmCheckout() {
+  addMsg('confirm checkout', 'user');
+  const res = await fetch('/api/checkout', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ sessionId, discountPct: pendingDiscount })
+  });
+  const data = await res.json();
+  if (data.status === 'APPROVED') {
+    const link = data.razorpay.short_url || `(order ${data.razorpay.id})`;
+    addMsg(
+      (data.degraded ? '⚠️ Primary payment path failed, but I recovered automatically.\n' : '') +
+      `Payment ready for ₹${data.amount}.\n${link}\n\n${data.explanation}`,
+      'bot'
+    );
+  } else {
+    addMsg(`[${data.status}] ${data.explanation}`, 'sys');
+  }
+  refreshAudit();
+}
+
+async function refreshAudit() {
+  const res = await fetch('/api/audit');
+  const events = await res.json();
+  auditListEl.innerHTML = '';
+  events.slice().reverse().forEach(e => {
+    const div = document.createElement('div');
+    const cls = e.decision || e.type;
+    div.className = 'evt ' + cls;
+    div.innerHTML = `<div class="type">${e.type}${e.decision ? ' → ' + e.decision : ''}</div>` +
+      `<div class="expl">${e.explanation || ''}</div>` +
+      `<div class="ts">${new Date(e.ts).toLocaleTimeString()}</div>`;
+    auditListEl.appendChild(div);
+  });
+}
+
+async function loadPolicy() {
+  const res = await fetch('/api/policy');
+  const p = await res.json();
+  document.getElementById('policyLine').textContent =
+    `Max order ₹${p.maxAutonomousOrderValue} · Max discount ${p.maxAutonomousDiscountPct}% · ${p.razorpayMode}`;
+}
+
+addMsg('Hi! Ask me what we sell, or say "add" + a product to start shopping.', 'bot');
+loadPolicy();
+refreshAudit();
+</script>
+</body>
+</html>
